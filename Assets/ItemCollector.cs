@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
 
 public class ItemCollector : MonoBehaviour
 {
@@ -10,8 +11,7 @@ public class ItemCollector : MonoBehaviour
     public Text itemText;
     public Text finishText;
 
-    private bool missionCompleted = false;
-    private Vector3 lastPosition;
+    private Coroutine messageCoroutine;
 
     void Start()
     {
@@ -19,41 +19,40 @@ public class ItemCollector : MonoBehaviour
         finishText.text = "";
     }
 
-    void Update()
-    {
-        if (missionCompleted)
-        {
-            if (Vector3.Distance(transform.position, lastPosition) > 0.05f)
-            {
-                finishText.text = "";
-                missionCompleted = false;
-            }
-        }
-    }
-
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
         if (hit.gameObject.CompareTag("Item"))
         {
-            GameObject collectedItem = hit.gameObject;
+            GameObject toy = hit.gameObject;
 
-            if (!collectedItem.activeSelf)
-                return;
+            if (!toy.activeSelf) return;
 
-            collectedItem.SetActive(false);
-
+            toy.SetActive(false);
             itemCount++;
 
             itemText.text = "TOY: " + itemCount + "/" + targetCount;
 
+            if (messageCoroutine != null)
+                StopCoroutine(messageCoroutine);
+
             if (itemCount >= targetCount)
             {
-                missionCompleted = true;
-                finishText.text = "THE JOB İS DONE";
-                lastPosition = transform.position;
+                finishText.text = "THE JOB IS DONE!";
+            }
+            else
+            {
+                messageCoroutine = StartCoroutine(ShowMessage());
             }
 
-            Destroy(collectedItem);
+            Destroy(toy);
         }
+    }
+
+    IEnumerator ShowMessage()
+    {
+        finishText.text = "TOY COLLECTED!";
+        yield return new WaitForSeconds(2f);
+        finishText.text = "";
+        messageCoroutine = null;
     }
 }
