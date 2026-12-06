@@ -3,7 +3,7 @@ using UnityEngine;
 public class Trampoline : MonoBehaviour
 {
     [Header("Zıplama Gücü")]
-    public float bounceForce = 15f; 
+    public float bounceForce = 10f; 
 
    
     private void OnTriggerEnter(Collider other)
